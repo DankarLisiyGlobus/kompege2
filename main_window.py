@@ -9,6 +9,7 @@ from login_form import KEGE_LOGIN
 from stop_exam_with_code import KEGE_LOGOUT
 from end_form import KEGE_END
 from datetime import datetime
+import requests
 
 button_geted_otvet = """QPushButton {
     color: rgb(255, 255, 255);
@@ -88,6 +89,8 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
         cur = con.cursor()
         cur.execute("SELECT description FROM Variants")
         self.variant_name = cur.fetchone()[0]
+        cur.execute("SELECT internet_acsess FROM Variants")
+        self.is_internet_acsess = cur.fetchone()[0]
         self.kim_label.setText(f"КИМ {self.variant_name}")
         self.br_label.hide()
         con.close()
@@ -143,6 +146,12 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
         self.set_content_answer(ans_name)
 
     def set_content_answer(self, ans_name):
+        if not self.is_internet_acsess:
+            net_conn = self.check_internet_connection()
+            if not net_conn:
+                pass
+            else:
+                print("ВНИМАНИЕ ПОДКЛ К ИНТЕРНЕТ ЕСТЬ!")
         con = sqlite3.connect(self.DB_PATH)
         cursor = con.cursor()
         cursor.execute(
@@ -339,6 +348,17 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
             f.write(text)
             f.close()
 
+    def check_internet_connection(self):
+        try:
+            if requests.get('https://yandex.ru').ok:  # ДОБАВЛЕНА ПРАВКА А.Г.
+                print("сработала строка 269")
+                is_internet = True
+                running = False
+            else:
+                is_internet = False  # ДОБАВЛЕНА ПРАВКА А.Г.
+        except:
+            is_internet = False  # предполагаю, что отключен 
+        return is_internet
 
 def main(VARIANT_NAME):
     #if not os.path.exists("temp"):
