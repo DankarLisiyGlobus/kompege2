@@ -15,11 +15,11 @@ class KEGE_LOGOUT(QtWidgets.QWidget, Ui_Form):
         self.setupUi(self)
         self.setWindowIcon(QtGui.QIcon("logo.svg"))
         self.variant_name = variant_name
-        files = os.listdir("temp")
+        files = os.listdir(".temp")
         self.DB_PATH = ""
         for file in files:
             if file.split(".")[-1] in ["db", "sqlite", "database"]:
-                self.DB_PATH = "temp/" + file
+                self.DB_PATH = ".temp/" + file
         self.login_but.clicked.connect(self.logout)
         self.fio = "Иванов Иван Иванович"
 

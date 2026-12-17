@@ -50,6 +50,19 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
         self.variant_name_ = variant_name
         self.move(500, 300)
 
+        os.makedirs(".temp", exist_ok=True)
+        with zipfile.ZipFile(f"{self.variant_name_}.tsk", "r") as z:
+            files = z.namelist()
+            print(files)
+            print("-------")
+            self.DB_PATH = ""
+            self.DB_NAME = ""
+            for file in files:
+                if file.split(".")[-1] in ["db", "sqlite", "database"]:
+                    self.DB_PATH = ".temp/" + file
+                    self.DB_NAME = file
+            z.extract(self.DB_NAME, path=".temp/")
+
         self.login_form = KEGE_LOGIN(self.variant_name_)
         self.login_form.show()
         self.login_form.logged_in.connect(self.load)
@@ -70,13 +83,7 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def load(self):
         self.fio = self.login_form.fio
-        self.fio_label.setText(self.fio)
-        files = os.listdir("temp")
-        self.DB_PATH = ""
-        for file in files:
-            if file.split(".")[-1] in ["db", "sqlite", "database"]:
-                self.DB_PATH = "temp/" + file
-
+        self.fio_label.setText(self.fio)        
         con = sqlite3.connect(self.DB_PATH)
         cur = con.cursor()
         cur.execute("SELECT description FROM Variants")
@@ -124,10 +131,10 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
             but.clicked.connect(self.set_content_answer_with_sender)
             self.buts.append(but)
             self.verticalLayout_2.addWidget(but)
-        os.makedirs("temp", exist_ok=True)
-        os.makedirs("temp/ans_images", exist_ok=True)
+        os.makedirs(".temp", exist_ok=True)
+        os.makedirs(".temp/ans_images", exist_ok=True)
         for ans in self.answers:
-            with open(f"temp/ans_images/{ans[1]}.png", "wb") as file:
+            with open(f".temp/ans_images/{ans[1]}.png", "wb") as file:
                 file.write(ans[2])
                 file.close()
 
@@ -161,7 +168,7 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
             self.set_table(table_sx, table_sy, ans_i)
             self.cur_ans_type = "table"
 
-        file_name = "temp/ans_images/" + ans_name + ".png"
+        file_name = ".temp/ans_images/" + ans_name + ".png"
         pixmap = QtGui.QPixmap(file_name)
         width, height = pixmap.size().width(), pixmap.size().height()
         self.result_lineEdit.setText("")
@@ -228,24 +235,27 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def download_file(self, filename: str):
         print(f"Перемещение в папку загрузок файла {filename}")
-        path = f"temp/{filename}"
-        if os.path.exists(filename):
-            answer = QtWidgets.QMessageBox.question(
-                self,
-                'Подтверждение',
-                'Вы уверены, что хотите перезаписать файл?\nЭто действие необратимо!',
-                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
-                QtWidgets.QMessageBox.StandardButton.No  # Кнопка по умолчанию
-            )
-
-            if answer == QtWidgets.QMessageBox.StandardButton.Yes:
-                copy(path, DOWNLOAD_FOLDER)
-            else:
-                return
-
-        copy(path, DOWNLOAD_FOLDER)
-        QtWidgets.QMessageBox.information(
-            self, "Загрузка завершена", f"Загрузка файла {filename} завершена, проверьте загрузок")
+        path = f".temp/{filename}"
+        with zipfile.ZipFile(f"{self.variant_name_}.tsk", "r") as z:
+            files = z.namelist()
+            if filename in files:
+                if os.path.exists(filename):
+                    answer = QtWidgets.QMessageBox.question(
+                                self,
+                                'Подтверждение',
+                                'Вы уверены, что хотите перезаписать файл?\nЭто действие необратимо!',
+                                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
+                                QtWidgets.QMessageBox.StandardButton.No  # Кнопка по умолчанию
+                    )
+                    if answer == QtWidgets.QMessageBox.StandardButton.Yes:
+                        pass
+                    else:
+                        return
+                
+            z.extract(filename, path=".temp/")
+            copy(path, filename)
+            QtWidgets.QMessageBox.information(
+                    self, "Загрузка завершена", f"Загрузка файла {filename} завершена, проверьте загрузок")
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -331,9 +341,9 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
 
 
 def main(VARIANT_NAME):
-    if not os.path.exists("temp"):
-        with zipfile.ZipFile(f"{VARIANT_NAME}.tsk", "r") as z:
-            z.extractall("temp")
+    #if not os.path.exists("temp"):
+    #    with zipfile.ZipFile(f"{VARIANT_NAME}.tsk", "r") as z:
+    #        z.extractall("temp")
     ex = KEGE(variant_name=VARIANT_NAME)
     return ex
 
@@ -359,5 +369,8 @@ if __name__ == '__main__':
     
     window = main(VNAME)
     code = app.exec()
-    delete_temp()
+    try:
+        delete_temp()
+    except:
+        pass
     sys.exit(code)

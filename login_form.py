@@ -15,11 +15,11 @@ class KEGE_LOGIN(QtWidgets.QWidget, Ui_Form):
         self.setupUi(self)
         self.setWindowIcon(QtGui.QIcon("logo.svg"))
         self.variant_name = variant_name
-        files = os.listdir("temp")
+        files = os.listdir(".temp")
         self.DB_PATH = ""
         for file in files:
             if file.split(".")[-1] in ["db", "sqlite", "database"]:
-                self.DB_PATH = "temp/" + file
+                self.DB_PATH = ".temp/" + file
         self.login_but.clicked.connect(self.login)
         self.fio = "Иванов Иван Иванович"
 
@@ -40,6 +40,7 @@ class KEGE_LOGIN(QtWidgets.QWidget, Ui_Form):
             return
         self.fio = fio_text
         passw_text = self.codeLine.text()
+        print(self.DB_PATH)
         con = sqlite3.connect(self.DB_PATH)
         cursor = con.cursor()
         cursor.execute("SELECT secrkey_hash from Variants")
