@@ -9,6 +9,9 @@ def copy(path1: str, path2: str):
         shutil.copy2(path1, path2)
 
 def delete_temp():
-    temp_path = ".temp"
-    if os.path.isdir(temp_path):
-        shutil.rmtree(temp_path)
+    try:
+        temp_path = ".temp"
+        if os.path.isdir(temp_path):
+            shutil.rmtree(temp_path)
+    except:
+        pass

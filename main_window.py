@@ -11,6 +11,7 @@ from end_form import KEGE_END
 from datetime import datetime
 import requests
 
+
 button_geted_otvet = """QPushButton {
     color: rgb(255, 255, 255);
     font-size: 14px;
@@ -147,11 +148,17 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def set_content_answer(self, ans_name):
         if not self.is_internet_acsess:
-            net_conn = self.check_internet_connection()
-            if not net_conn:
-                pass
-            else:
-                print("ВНИМАНИЕ ПОДКЛ К ИНТЕРНЕТ ЕСТЬ!")
+            if self.check_internet_connection():
+                print("Интернет есть=> Завершение экзамена")
+                answer = QtWidgets.QMessageBox.question(
+                                self,
+                                'Обнаружен доступ к интернету.',
+                                'Обнаружен доступ к интернету. Экзамен завершен.',
+                                QtWidgets.QMessageBox.StandardButton.Yes,
+                                QtWidgets.QMessageBox.StandardButton.Yes
+                )
+                delete_temp()
+                sys.exit(0)
         con = sqlite3.connect(self.DB_PATH)
         cursor = con.cursor()
         cursor.execute(
@@ -350,15 +357,17 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def check_internet_connection(self):
         try:
-            if requests.get('https://yandex.ru').ok:  # ДОБАВЛЕНА ПРАВКА А.Г.
+            if requests.get('https://google.com').ok:  # ДОБАВЛЕНА ПРАВКА А.Г.
                 print("сработала строка 269")
                 is_internet = True
                 running = False
             else:
                 is_internet = False  # ДОБАВЛЕНА ПРАВКА А.Г.
         except:
-            is_internet = False  # предполагаю, что отключен 
+            is_internet = False
         return is_internet
+
+
 
 def main(VARIANT_NAME):
     #if not os.path.exists("temp"):
