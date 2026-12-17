@@ -324,7 +324,7 @@ class KEGE(QtWidgets.QMainWindow, Ui_MainWindow):
                 for row in ans_data:
                     for el in row:
                         table_data.append(str(el))
-                text += f"{ans_id}. {";".join(table_data)}\n"
+                text += f"{ans_id}. {';'.join(table_data)}\n"
         with open(filename, "w") as f:
             f.write(text)
             f.close()
@@ -339,12 +339,15 @@ def main(VARIANT_NAME):
 
 
 if __name__ == '__main__':
+    #папка temp распаковывается после ввода пароля(бд до)
     app = QtWidgets.QApplication(sys.argv)
     files = os.listdir(os.getcwd())
     var_file_names = []
+    print(files)
     for file in files:
         if file.split(".")[-1] in ["tsk"]:
             var_file_names.append(file.split(".")[0])
+            print(os.path.abspath(file))
     if len(var_file_names) == 0:
         QtWidgets.QMessageBox.critical(
                         None, "Ошибка", "Не найден файл .tsk с заданиями")

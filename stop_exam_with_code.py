@@ -45,6 +45,10 @@ class KEGE_LOGOUT(QtWidgets.QWidget, Ui_Form):
         cursor = con.cursor()
         cursor.execute("SELECT secrkey_hash from Variants")
         passw_hash_db = cursor.fetchone()[0]
+        #Правка 17 12
+        if type(passw_hash_db) == bytes:
+            passw_hash_db = passw_hash_db.decode("utf-8")
+        #Правка 17 12
         con.close()
         # Взял из базы данных хеш($2b$12$D4mt85LDOSi2/Rriy/Aa0OIhX22a8KBJF/sXcWJ/QCCwxUbgsT0vm),спросил у ии, что это за такой хеш, нашел в интернете как им пользоваться.
         if bcrypt.checkpw(passw_text.encode("utf-8"), passw_hash_db.encode("utf-8")):
